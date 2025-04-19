@@ -1042,7 +1042,7 @@ def main():  # noqa: C901, PLR0915, PLR0912
             print(f"Writing parquet to {args.out}")
 
             parent_dir = args.out.parent
-            parent_dir.mkdir(parents=True)
+            parent_dir.mkdir(parents=True, exist_ok=True)
             _df.to_parquet(args.out)
 
         case "submit" | "run":
