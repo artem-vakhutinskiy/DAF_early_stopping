@@ -125,11 +125,11 @@ X_TICKS = {
 }
 RENAMES: dict[str, str] = {
     "disabled": "No Early Stopping",
-    "current_average_worse_than_mean_best": "Aggresive",
-    "current_average_worse_than_best_worst_split": "Forgiving",
+    "current_average_worse_than_mean_best": "Aggressive [1]",
+    "current_average_worse_than_best_worst_split": "Forgiving [1]",
     "robust_std_top_3": "Robust 3",
     "robust_std_top_5": "Robust 5",
-    "dynamic_adaptive_forgiving": "Dynamic Adaptive Forgiving",
+    "dynamic_adaptive_forgiving": "DAF",
     # --- #
 }
 RENAMES.update(
