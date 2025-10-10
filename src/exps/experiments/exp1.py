@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 
 
 OPENML_CACHE_DIRECTORY = Path(openml.config.get_cache_directory())
+N_SPLITS_NEEDED = ["dynamic_adaptive_forgiving", "variance_aware_dynamic_adaptive_forgiving"]
 
 
 @dataclass(kw_only=True)
@@ -285,8 +286,8 @@ def run_it(run: E1) -> None:
     )
     try:
         if cv_early_stopping_method is not None:
-            # dynamic_adaptive_forgiving needs to know the number of splits
-            if run.cv_early_stop_strategy == "dynamic_adaptive_forgiving":
+            # DAF needs to know the number of splits
+            if run.cv_early_stop_strategy in N_SPLITS_NEEDED:
                 plugins = [
                     evaluator.cv_early_stopping_plugin(
                         strategy=cv_early_stopping_method(metric=metric, n_splits=run.n_splits),

@@ -259,7 +259,7 @@ class CVEarlyStopDynamicAdaptiveForgiving:
         """
         T_n = worst_score + alfa(n) * (mean_score - worst_score).
         """
-        return self.worst_score + self.alpha(n) * (self.mean_score - self.worst_score)
+        return self.worst_score + self.alpha(n) * (self.mean_score - self.worst_score) # type: ignore
 
     def should_stop(
         self,
@@ -282,83 +282,167 @@ class CVEarlyStopDynamicAdaptiveForgiving:
             case _:
                 raise ValueError("Invalid comparison result.")
             
-            
-class CVEarlyStopEFold:
-    def __init__(
-        self,
-        metric: Metric,
-        stability_threshold: int = 5,
-        stability_tolerance: float = 0.01,
-    ):
-        """
-        Args:
-            metric: The metric being optimized.
-            stability_threshold: How many consecutive times std dev must
-                                 decrease or stabilize to stop (count in paper).
-            stability_tolerance: The relative tolerance for checking if std dev
-                                 has stabilized (0.05 = 5% in paper).
-        """
+
+class CVEarlyStopVarianceAwareDAF:
+    """
+    Variance‑aware Dynamic Adaptive Forgiving (V‑DAF).
+    Extends DAF with simple per‑fold variance adjustment:
+        adjusted_score = mean - (std / sqrt(n))   (activated after n_min folds)
+    This keeps changes minimal and preserves original behaviour for early folds.
+    """
+
+    def __init__(self, metric: Metric, n_splits: int, beta: float = 1.0):
         super().__init__()
         self.metric = metric
-        self.stability_threshold = stability_threshold
-        self.stability_tolerance = stability_tolerance
-
-        # State reset for each trial by the plugin mechanism implicitly
-        self.scores_list: list[float] = []
-        self.std_devs: list[float] = []
-        self.stability_count: int = 0
+        self.n_splits = n_splits
+        self.beta = beta
+        self.worst_score: float | None = None
+        self.mean_score: float | None = None
 
     def update(self, report: Trial.Report) -> None:
-        """
-        This method is called after a trial completes.
-        e-Fold doesn't strictly need this as its logic is per-fold,
-        but we include it for consistency with the pattern, doing nothing.
-        """
-        pass
+        if report.status is not Trial.Status.SUCCESS:
+            return
+
+        if self.worst_score is None or self.mean_score is None:
+            self.worst_score = self.worst_fold_value(report)
+            self.mean_score = self.mean_fold_value(report)
+            return
+
+        match self.metric.compare(
+            v1=report.values[self.metric.name],
+            v2=self.mean_score,
+        ):
+            case self.metric.Comparison.BETTER:
+                self.worst_score = self.worst_fold_value(report)
+                self.mean_score = self.mean_fold_value(report)
+            case _:
+                pass
+
+    def worst_fold_value(self, report: Trial.Report) -> float:
+        suffix = f"val_{self.metric.name}"
+        scores = (v for k, v in report.summary.items() if k.endswith(suffix))
+        worst = max(scores) if self.metric.minimize else min(scores)
+        return float(worst)
+
+    def mean_fold_value(self, report: Trial.Report) -> float:
+        suffix = f"val_{self.metric.name}"
+        scores = [v for k, v in report.summary.items() if k.endswith(suffix)]
+        return float(np.mean(scores))
+
+    def alpha(self, n: int) -> float:
+        if self.n_splits < 2:
+            return 0.0
+        alpha_val = ((n - 1) / (self.n_splits - 1)) * self.beta
+        return min(self.beta, max(0.0, alpha_val))
+
+    def dynamic_threshold(self, n: int) -> float:
+        return self.worst_score + self.alpha(n) * (self.mean_score - self.worst_score)  # type: ignore
 
     def should_stop(
         self,
         trial: Trial,
         scores: CVEvaluation.SplitScores,
     ) -> bool:
-        # Append the validation score for the current fold
-        # Assumes single metric optimization as per the rest of the code
-        current_fold_score = scores.val[self.metric.name][-1] # Get the last (current) fold score
-        self.scores_list.append(current_fold_score)
-
-        e = len(self.scores_list)
-
-        if e <= 1:
+        if self.worst_score is None or self.mean_score is None:
             return False
 
-        # Calculate standard deviation for the current set of scores
-        # Use ddof=1 for sample standard deviation
-        current_std_dev = float(np.std(self.scores_list, ddof=1))
-        self.std_devs.append(current_std_dev)
+        vals = np.array(scores.val[self.metric.name], dtype=float)
+        n = len(vals)
 
-        # Stopping logic starts from the 3rd fold (e > 2)
-        if e <= 2:
-            return False
+        # variance awareness
+        mean_val = np.mean(vals)
+        std_val = np.std(vals, ddof=1) if n > 1 else 0.0
+        n_min = max(3, int(0.2 * self.n_splits))  # defer variance until a few folds
+        eff_std = 0.0 if n < n_min else std_val / np.sqrt(n)
+        adjusted_val = float(mean_val - eff_std)
 
-        # Compare current std dev (sigma_e) with previous (sigma_{e-1})
-        prev_std_dev = self.std_devs[-2]
+        threshold = self.dynamic_threshold(n)
 
-        # Check if std dev decreased
-        if current_std_dev < prev_std_dev:
-            self.stability_count += 1
-        # Check if std dev increased significantly (beyond tolerance)
-        elif abs(current_std_dev - prev_std_dev) > (self.stability_tolerance * prev_std_dev):
-            self.stability_count = 0 # Reset count
-        # Else: std dev remained stable (within tolerance)
-        else:
-            self.stability_count += 1
+        match self.metric.compare(v1=adjusted_val, v2=threshold):
+            case self.metric.Comparison.WORSE | self.metric.Comparison.EQUAL:
+                return True
+            case self.metric.Comparison.BETTER:
+                return False
+            case _:
+                raise ValueError("Invalid comparison result.")
 
-        # Check if stability count reached the threshold
-        if self.stability_count >= self.stability_threshold:
-            print(f"Stopping trial {trial.name} at fold {e} due to stability count {self.stability_count}")
-            return True
 
-        return False
+# class CVEarlyStopEFold:
+#     def __init__(
+#         self,
+#         metric: Metric,
+#         stability_threshold: int = 5,
+#         stability_tolerance: float = 0.01,
+#     ):
+#         """
+#         Args:
+#             metric: The metric being optimized.
+#             stability_threshold: How many consecutive times std dev must
+#                                  decrease or stabilize to stop (count in paper).
+#             stability_tolerance: The relative tolerance for checking if std dev
+#                                  has stabilized (0.05 = 5% in paper).
+#         """
+#         super().__init__()
+#         self.metric = metric
+#         self.stability_threshold = stability_threshold
+#         self.stability_tolerance = stability_tolerance
+
+#         # State reset for each trial by the plugin mechanism implicitly
+#         self.scores_list: list[float] = []
+#         self.std_devs: list[float] = []
+#         self.stability_count: int = 0
+
+#     def update(self, report: Trial.Report) -> None:
+#         """
+#         This method is called after a trial completes.
+#         e-Fold doesn't strictly need this as its logic is per-fold,
+#         but we include it for consistency with the pattern, doing nothing.
+#         """
+#         pass
+
+#     def should_stop(
+#         self,
+#         trial: Trial,
+#         scores: CVEvaluation.SplitScores,
+#     ) -> bool:
+#         # Append the validation score for the current fold
+#         # Assumes single metric optimization as per the rest of the code
+#         current_fold_score = scores.val[self.metric.name][-1] # Get the last (current) fold score
+#         self.scores_list.append(current_fold_score)
+
+#         e = len(self.scores_list)
+
+#         if e <= 1:
+#             return False
+
+#         # Calculate standard deviation for the current set of scores
+#         # Use ddof=1 for sample standard deviation
+#         current_std_dev = float(np.std(self.scores_list, ddof=1))
+#         self.std_devs.append(current_std_dev)
+
+#         # Stopping logic starts from the 3rd fold (e > 2)
+#         if e <= 2:
+#             return False
+
+#         # Compare current std dev (sigma_e) with previous (sigma_{e-1})
+#         prev_std_dev = self.std_devs[-2]
+
+#         # Check if std dev decreased
+#         if current_std_dev < prev_std_dev:
+#             self.stability_count += 1
+#         # Check if std dev increased significantly (beyond tolerance)
+#         elif abs(current_std_dev - prev_std_dev) > (self.stability_tolerance * prev_std_dev):
+#             self.stability_count = 0 # Reset count
+#         # Else: std dev remained stable (within tolerance)
+#         else:
+#             self.stability_count += 1
+
+#         # Check if stability count reached the threshold
+#         if self.stability_count >= self.stability_threshold:
+#             print(f"Stopping trial {trial.name} at fold {e} due to stability count {self.stability_count}")
+#             return True
+
+#         return False
 
 
 METHODS = {
@@ -376,5 +460,6 @@ METHODS = {
         sigma=1,
     ),
     "dynamic_adaptive_forgiving": CVEarlyStopDynamicAdaptiveForgiving,
-    "e_fold": CVEarlyStopEFold,
+    # "e_fold": CVEarlyStopEFold,
+    "variance_aware_dynamic_adaptive_forgiving": CVEarlyStopVarianceAwareDAF,
 }

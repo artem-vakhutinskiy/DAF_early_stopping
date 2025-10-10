@@ -54,6 +54,8 @@ EXP_NAME: TypeAlias = Literal[
     "category8-nsplits-20-unseeded",
     "category9-nsplits-10-dynamic",
     "category10-nsplits-10-dynamic",
+    "category11-nsplits-10-var-daf",
+    "category12-nsplits-10-var-daf",
 ]
 
 
@@ -86,6 +88,9 @@ EXP_CHOICES = [
     # -------
     "category9-nsplits-10-dynamic",  # MLP pipeline (dynamic forgiving)
     "category10-nsplits-10-dynamic",  # RF pipeline (dynamic forgiving)
+    # ------
+    "category11-nsplits-10-var-daf",  # MLP pipeline (variance aware DAF)
+    "category12-nsplits-10-var-daf",  # RF pipeline (variance aware DAF)
 ]
 
 
@@ -165,6 +170,10 @@ def exp_name_to_result_dir(exp_name: EXP_NAME) -> Path:
             return Path("results-category9").resolve()
         case "category10-nsplits-10-dynamic":
             return Path("results-category10").resolve()
+        case "category11-nsplits-10-var-daf":
+            return Path("results-category11").resolve()
+        case "category12-nsplits-10-var-daf":
+            return Path("results-category12").resolve()
         case "debug":
             return Path("results-debug").resolve()
         case "debug-1h":
@@ -269,6 +278,13 @@ def experiment_set(name: EXP_NAME) -> list[E1]:
                 "dynamic_adaptive_forgiving",
                 # "e_fold",
             ]
+        case "category11-nsplits-10-var-daf":
+            n_splits = [10]
+            methods = [
+                "disabled",
+                "dynamic_adaptive_forgiving",
+                "variance_aware_dynamic_adaptive_forgiving"
+            ]    
         case "category4-nsplits-2-5":
             n_splits = [-5]  # This is a hack to run 2 repeats of 5 fold cv (sorry)
             pipeline = "rf_classifier"
@@ -333,6 +349,13 @@ def experiment_set(name: EXP_NAME) -> list[E1]:
                 "current_average_worse_than_mean_best",
                 "dynamic_adaptive_forgiving",
                 # "e_fold",
+            ]
+        case "category12-nsplits-10-var-daf":
+            n_splits = [10]
+            pipeline = "rf_classifier"
+            methods = [
+                "disabled",
+                "variance_aware_dynamic_adaptive_forgiving"
             ]
         case "category5-nsplits-10":
             # We have to return specifically for this as we don't want a full product of
