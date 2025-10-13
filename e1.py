@@ -580,16 +580,12 @@ def experiment_set(name: EXP_NAME) -> list[E1]:
             ]
         case "debug":
             n_splits = [10]
-            # folds = [0, 1, 2, 3]
             time_seconds = 300
-            # methods = ["disabled"]
-            methods = ["e_fold"]
-            # n_cpu = 1
+            methods = ["variance_aware_dynamic_adaptive_forgiving"]
             suite = [146818]
         case "debug-1h":
             n_splits = [10]
-            # folds = list(range(5))
-            methods = ["disabled", "e_fold"]
+            methods = ["disabled", "variance_aware_dynamic_adaptive_forgiving"]
             suite = [359968, 168350]
         case _:
             raise ValueError(f"Unknown experiment set: {name}")
