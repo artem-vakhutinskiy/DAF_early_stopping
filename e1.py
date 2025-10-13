@@ -355,6 +355,7 @@ def experiment_set(name: EXP_NAME) -> list[E1]:
             pipeline = "rf_classifier"
             methods = [
                 "disabled",
+                "dynamic_adaptive_forgiving",
                 "variance_aware_dynamic_adaptive_forgiving"
             ]
         case "category5-nsplits-10":
