@@ -9,7 +9,7 @@ from ConfigSpace import Categorical, Float, Integer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.neural_network import MLPClassifier
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, RobustScaler #, StandardScaler
 
 
 def mlp_config_transform(config: Mapping[str, Any], _: Any) -> Mapping[str, Any]:
@@ -51,14 +51,17 @@ mlp_classifier = Sequential(
                     name="one_hot",
                 ),
             ],
-            "numerical": Component(
-                SimpleImputer,
-                space={"strategy": ["mean", "median"]},
+            # apply numeric preprocessing including scaling
+            "numerical": Sequential(
+                Component(SimpleImputer, space={"strategy": ["mean", "median"]}),
+                Component(RobustScaler, name="standarization"),
+                # or
+                # Component(StandardScaler, name="standarization")
             ),
         },
         name="encoding",
     ),
-    Component(StandardScaler, name="standarization"),
+    # Component(StandardScaler, name="standarization"),
     Component(
         # NOTE: This space should not be used for evaluating how good this MLP is
         # vs other algorithms
@@ -96,7 +99,7 @@ mlp_classifier = Sequential(
                 default=1e-3,
                 log=True,
             ),
-            "early_stopping": [True, False],
+            "early_stopping": [True],
         },
     ),
     name="mlp_classifier",
