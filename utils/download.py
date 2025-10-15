@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import openml
+from tqdm import tqdm
 
 from exps.tasks import TASKS
 
@@ -14,25 +15,25 @@ logging.basicConfig(level=logging.INFO)
 
 DOWNLOAD_CHOICES = list(TASKS.keys())
 
-# def as_task_list(tasks: int | str | list[int | str]) -> Iterator[int]:
-#     match tasks:
-#         case int():
-#             yield tasks
-#         case str():
-#             suite_id = int(tasks.split("-")[1])
-#             _suite = openml.study.get_suite(suite_id)
-#             assert _suite.tasks is not None
-#             yield from _suite.tasks
-#         case list():
-#             for t in tasks:
-#                 yield from as_task_list(t)
+def as_task_list(tasks: int | str | list[int | str]) -> Iterator[int]:
+    match tasks:
+        case int():
+            yield tasks
+        case str():
+            suite_id = int(tasks.split("-")[1])
+            _suite = openml.study.get_suite(suite_id)
+            assert _suite.tasks is not None
+            yield from _suite.tasks
+        case list():
+            for t in tasks:
+                yield from as_task_list(t)
 
 
 def download(tasks: str, *, openml_cache_dir: Path | None = None) -> None:
     if openml_cache_dir is not None:
         openml.config.set_root_cache_directory(openml_cache_dir)
 
-    for task in TASKS[tasks]:
+    for task in tqdm(TASKS[tasks]):
         logger.info(f"Downloading {task=}")
         # Don't need return value, this causes the download
         openml.tasks.get_task(
@@ -48,7 +49,7 @@ def download(tasks: str, *, openml_cache_dir: Path | None = None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--tasks", choices=DOWNLOAD_CHOICES, type=str, default=DOWNLOAD_CHOICES[2], required=False)
-    parser.add_argument("--openml-cache-dir", type=Path, default= "./.openml-cache/", required=False)
+    parser.add_argument("--openml-cache-dir", type=Path, default= "../.openml-cache/", required=False)
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
     if args.list is True:
