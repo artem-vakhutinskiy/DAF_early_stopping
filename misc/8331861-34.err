@@ -1,0 +1,53 @@
+WARNING:openml.datasets.functions:Could not download file from https://data.openml.org/datasets/0004/40983/dataset_40983.pq: [Errno 2] No such file or directory: '/users/acb22av/DAF_early_stopping/.openml-cache/org/openml/www/datasets/40983/dataset_40983.pq.ebf4141d88a633fc9f6b54d4c86c8158.part.minio'
+WARNING:openml.datasets.functions:Failed to download parquet, fallback on ARFF.
+Traceback (most recent call last):
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/dataset.py", line 1054, in _read_features
+    with features_pickle_file.open("rb") as fh_binary:
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '/users/acb22av/DAF_early_stopping/.openml-cache/org/openml/www/datasets/40983/features.xml.pkl'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/tasks/functions.py", line 442, in get_task
+    dataset = get_dataset(task.dataset_id, *dataset_args, **get_dataset_kwargs)
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/functions.py", line 617, in get_dataset
+    return _create_dataset_from_description(
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/functions.py", line 1469, in _create_dataset_from_description
+    return OpenMLDataset(
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/dataset.py", line 224, in __init__
+    self._features = _read_features(Path(features_file))
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/dataset.py", line 1058, in _read_features
+    with Path(features_file).open("r", encoding="utf8") as fh:
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '/users/acb22av/DAF_early_stopping/.openml-cache/org/openml/www/datasets/40983/features.xml'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/utils.py", line 431, in _remove_cache_dir_for_id
+    shutil.rmtree(cache_dir)
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/shutil.py", line 715, in rmtree
+    onerror(os.lstat, path, sys.exc_info())
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/shutil.py", line 713, in rmtree
+    orig_st = os.lstat(path)
+FileNotFoundError: [Errno 2] No such file or directory: '/users/acb22av/DAF_early_stopping/.openml-cache/org/openml/www/tasks/146820'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/users/acb22av/DAF_early_stopping/src/exps/experiments/exp1.py", line 365, in <module>
+    run_it(e1)
+  File "/users/acb22av/DAF_early_stopping/src/exps/experiments/exp1.py", line 238, in run_it
+    task_type, X, X_test, y, y_test = run.get_data()
+  File "/users/acb22av/DAF_early_stopping/src/exps/experiments/exp1.py", line 154, in get_data
+    return get_fold(
+  File "/users/acb22av/DAF_early_stopping/src/exps/data.py", line 36, in get_fold
+    task = openml.tasks.get_task(
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/tasks/functions.py", line 453, in get_task
+    openml.utils._remove_cache_dir_for_id(TASKS_CACHE_DIR_NAME, tid_cache_dir)
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/utils.py", line 433, in _remove_cache_dir_for_id
+    raise ValueError(
+ValueError: Cannot remove faulty tasks cache directory /users/acb22av/DAF_early_stopping/.openml-cache/org/openml/www/tasks/146820. Please do this manually!

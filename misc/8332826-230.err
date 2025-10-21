@@ -1,0 +1,38 @@
+/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/tasks/task.py:150: FutureWarning: Starting from Version 0.15 `download_data`, `download_qualities`, and `download_features_meta_data` will all be ``False`` instead of ``True`` by default to enable lazy loading. To disable this message until version 0.15 explicitly set `download_data`, `download_qualities`, and `download_features_meta_data` to a bool while calling `get_dataset`.
+  return datasets.get_dataset(self.dataset_id)
+Traceback (most recent call last):
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/dataset.py", line 542, in _cache_compressed_file_from_file
+    data = pd.read_parquet(data_file)
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/pandas/io/parquet.py", line 667, in read_parquet
+    return impl.read(
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/pandas/io/parquet.py", line 274, in read
+    pa_table = self.api.parquet.read_table(
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/pyarrow/parquet/core.py", line 1776, in read_table
+    dataset = ParquetDataset(
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/pyarrow/parquet/core.py", line 1343, in __init__
+    [fragment], schema=schema or fragment.physical_schema,
+  File "pyarrow/_dataset.pyx", line 1367, in pyarrow._dataset.Fragment.physical_schema.__get__
+  File "pyarrow/error.pxi", line 154, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 91, in pyarrow.lib.check_status
+pyarrow.lib.ArrowInvalid: Could not open Parquet input source '<Buffer>': Parquet magic bytes not found in footer. Either the file is corrupted or this is not a parquet file.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/users/acb22av/DAF_early_stopping/src/exps/experiments/exp1.py", line 365, in <module>
+    run_it(e1)
+  File "/users/acb22av/DAF_early_stopping/src/exps/experiments/exp1.py", line 238, in run_it
+    task_type, X, X_test, y, y_test = run.get_data()
+  File "/users/acb22av/DAF_early_stopping/src/exps/experiments/exp1.py", line 154, in get_data
+    return get_fold(
+  File "/users/acb22av/DAF_early_stopping/src/exps/data.py", line 44, in get_fold
+    X, y = task.get_X_and_y(dataset_format="dataframe")  # type: ignore
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/tasks/task.py", line 333, in get_X_and_y
+    X, y, _, _ = dataset.get_data(
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/dataset.py", line 793, in get_data
+    data, categorical, attribute_names = self._load_data()
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/dataset.py", line 586, in _load_data
+    return self._cache_compressed_file_from_file(Path(file_to_load))
+  File "/users/acb22av/.conda/envs/automl-early-stop/lib/python3.10/site-packages/openml/datasets/dataset.py", line 544, in _cache_compressed_file_from_file
+    raise Exception(f"File: {data_file}") from e
+Exception: File: /users/acb22av/DAF_early_stopping/.openml-cache/org/openml/www/datasets/41158/dataset_41158.pq

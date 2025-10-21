@@ -1,0 +1,5 @@
+touch /users/acb22av/DAF_early_stopping/results-category11/cv_early_stop_strategy=dynamic_adaptive_forgiving-fold=1-metric=roc_auc_ovr-n_splits=10-optimizer=random_search-pipeline=mlp_classifier-task=146820/memory_gb=20-minimum_trials=1-n_cpus=4-time_seconds=3600-wait=False/.flag.running
+
+grep -rlF 'touch /users/acb22av/DAF_early_stopping/results-category11/cv_early_stop_strategy=dynamic_adaptive_forgiving-fold=1-metric=roc_auc_ovr-n_splits=10-optimizer=random_search-pipeline=mlp_classifier-task=146820/memory_gb=20-minimum_trials=1-n_cpus=4-time_seconds=3600-wait=False/.flag.running' ./ > ../../matched_files.txt
+
+grep -rlF 'touch /users/acb22av/DAF_early_stopping/results-category11/cv_early_stop_strategy=variance_aware_dynamic_adaptive_forgiving-fold=6-metric=roc_auc_ovr-n_splits=10-optimizer=random_search-pipeline=mlp_classifier-task=189922/memory_gb=20-minimum_trials=1-n_cpus=4-time_seconds=3600-wait=False/.flag.running' ./ > ../../matched_files.txt

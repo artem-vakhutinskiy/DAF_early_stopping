@@ -25,3 +25,4 @@ unknown-trial-bucket
 *.zip
 *.gzip
 vendored/**
+.DS_Store
